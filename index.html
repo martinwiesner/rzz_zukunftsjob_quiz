@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcher Zukunftsjob bist du? – ZEKIWA Zeitz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap');
+
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --soft-sky: #D4E8F7;
+    --icy-breeze: #A2D3F3;
+    --core-blue: #164194;
+    --bright-horizon: #3973B9;
+    --pulse-red: #EA5738;
+    --cloud-gray: #E3E3E3;
+    --urban-ash: #878787;
+    --deep-void: #0e0e09;
+    --text: #0e0e09;
+    --muted: #5a6475;
+    --border: #d0dbe8;
+    --tape-yellow: #f5c400;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'Barlow',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:radial-gradient(circle,rgba(22,65,148,.07) 1px,transparent 1px);
+    background-size:32px 32px;
+    pointer-events:none; z-index:0;
+  }
+
+  .wrap { max-width:800px; margin:0 auto; padding:0 20px 60px; position:relative; z-index:1; }
+
+  /* HEADER */
+  header {
+    background:var(--core-blue);
+    margin:0 -20px; padding:28px 32px 34px;
+    position:relative; overflow:hidden;
+  }
+  header::after {
+    content:''; position:absolute; right:-60px; bottom:-80px;
+    width:280px; height:280px;
+    background:radial-gradient(circle,rgba(162,211,243,.18) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .logo-svg { height:38px; width:auto; display:block; margin-bottom:22px; }
+  .logo-svg path { fill:#ffffff; }
+  header h1 {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(38px,9vw,72px); line-height:.9; letter-spacing:1px; color:#fff;
+  }
+  header h1 span { color:var(--icy-breeze); }
+  .header-sub { font-size:15px; color:rgba(255,255,255,.7); margin-top:12px; line-height:1.55; max-width:500px; }
+
+  /* TAPE */
+  .tape {
+    height:34px;
+    background:repeating-linear-gradient(-55deg,var(--tape-yellow),var(--tape-yellow) 14px,#000 14px,#000 28px);
+    overflow:hidden; display:flex; align-items:center;
+  }
+  .tape-inner {
+    font-family:'Barlow Condensed',sans-serif; font-weight:900;
+    font-size:12px; letter-spacing:2px; color:#000; white-space:nowrap; padding:0 12px;
+  }
+
+  /* PROGRESS */
+  #progress-wrap { margin:26px 0 20px; }
+  .prog-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+  .prog-lbl { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+  .prog-cnt { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--core-blue); }
+  .prog-bg { height:5px; background:var(--cloud-gray); border-radius:2px; overflow:hidden; }
+  .prog-fill { height:100%; background:linear-gradient(90deg,var(--core-blue),var(--bright-horizon)); transition:width .4s ease; width:0%; border-radius:2px; }
+
+  /* QUESTION */
+  #quiz-section, #result-section { display:none; }
+
+  .q-card {
+    background:var(--surface); border:1.5px solid var(--border); border-top:4px solid var(--core-blue);
+    padding:30px 30px 24px; position:relative;
+    box-shadow:0 4px 20px rgba(22,65,148,.07);
+    animation:fadeUp .3s ease;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  .q-card::before {
+    content:attr(data-num); font-family:'Bebas Neue',sans-serif; font-size:100px;
+    color:var(--soft-sky); position:absolute; top:-8px; right:14px;
+    line-height:1; pointer-events:none; user-select:none;
+  }
+  .q-icon { font-size:26px; display:block; margin-bottom:10px; }
+  .q-text {
+    font-family:'Barlow Condensed',sans-serif; font-weight:900;
+    font-size:clamp(19px,4vw,27px); line-height:1.2;
+    text-transform:uppercase; color:var(--core-blue); margin-bottom:22px;
+  }
+  .answers { display:grid; gap:9px; }
+  .ans-btn {
+    background:var(--bg); border:1.5px solid var(--border); color:var(--text);
+    padding:12px 15px; text-align:left; cursor:pointer;
+    font-family:'Barlow',sans-serif; font-size:14px; font-weight:600;
+    transition:all .15s ease; display:flex; align-items:center; gap:12px;
+    position:relative; overflow:hidden; border-radius:2px;
+  }
+  .ans-btn::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--core-blue); transform:scaleY(0); transition:transform .15s;
+  }
+  .ans-btn:hover { border-color:var(--bright-horizon); background:var(--soft-sky); transform:translateX(3px); }
+  .ans-btn:hover::before { transform:scaleY(1); }
+  .ans-btn.sel { border-color:var(--core-blue); background:var(--soft-sky); transform:translateX(3px); color:var(--core-blue); }
+  .ans-btn.sel::before { transform:scaleY(1); }
+  .ans-ltr { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--core-blue); min-width:20px; opacity:.5; }
+  .ans-btn.sel .ans-ltr { opacity:1; }
+
+  /* BUTTONS */
+  .btn {
+    font-family:'Barlow Condensed',sans-serif; font-weight:900;
+    font-size:16px; letter-spacing:2px; text-transform:uppercase;
+    padding:13px 30px; cursor:pointer; border:none; border-radius:2px; transition:all .15s;
+  }
+  .btn-primary { background:var(--core-blue); color:#fff; }
+  .btn-primary:hover { background:var(--bright-horizon); transform:translateY(-2px); }
+  .btn-red { background:var(--pulse-red); color:#fff; }
+  .btn-red:hover { background:#d44928; transform:translateY(-2px); }
+  .btn-ghost { background:transparent; color:var(--muted); border:1.5px solid var(--border); }
+  .btn-ghost:hover { color:var(--text); border-color:var(--urban-ash); }
+  .btn-row { display:flex; gap:12px; align-items:center; margin-top:22px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+
+  /* START */
+  #start-section { padding:26px 0 0; }
+  .start-intro { font-size:16px; color:var(--muted); line-height:1.6; margin-bottom:8px; }
+  .start-meta {
+    display:inline-block; font-family:'Barlow Condensed',sans-serif;
+    font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--muted); background:var(--cloud-gray); padding:4px 12px; border-radius:2px; margin-bottom:26px;
+  }
+  .start-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:30px; }
+  @media(max-width:560px){ .start-grid{grid-template-columns:1fr 1fr;} .q-card{padding:20px 16px 18px;} }
+  .s-card { background:var(--surface); border:1.5px solid var(--border); padding:13px; border-radius:2px; transition:all .15s; }
+  .s-card:hover { border-color:var(--bright-horizon); background:var(--soft-sky); transform:translateY(-2px); }
+  .s-icon { font-size:20px; margin-bottom:4px; }
+  .s-name { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--core-blue); }
+
+  /* RESULT */
+  .result-announce {
+    background:var(--surface); border:2px solid var(--tape-yellow);
+    padding:20px 24px; margin:26px 0 18px; border-radius:2px;
+    text-align:center;
+    animation:fadeUp .4s ease;
+  }
+  .result-announce .ra-pre {
+    font-family:'Barlow Condensed',sans-serif; font-size:11px;
+    letter-spacing:4px; text-transform:uppercase; color:var(--muted); margin-bottom:4px;
+  }
+  .result-announce h2 {
+    font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--core-blue);
+  }
+
+  .result-hero {
+    background:var(--core-blue); padding:34px 34px 30px;
+    margin-bottom:18px; position:relative; overflow:hidden; border-radius:2px;
+    box-shadow:0 8px 28px rgba(22,65,148,.2);
+    animation:fadeUp .4s ease .1s both;
+  }
+  .result-hero::after {
+    content:''; position:absolute; top:-50px; right:-50px;
+    width:220px; height:220px;
+    background:radial-gradient(circle,rgba(162,211,243,.2) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .winner-badge {
+    display:inline-block; background:var(--tape-yellow); color:#000;
+    font-family:'Barlow Condensed',sans-serif; font-weight:900;
+    font-size:12px; letter-spacing:3px; text-transform:uppercase;
+    padding:5px 16px; margin-bottom:18px;
+    clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+  }
+  .res-emoji { font-size:52px; display:block; margin-bottom:12px; }
+  .res-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(32px,7vw,56px); line-height:1; color:#fff; margin-bottom:6px; }
+  .res-sub { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:17px; letter-spacing:1px; text-transform:uppercase; color:var(--icy-breeze); margin-bottom:14px; }
+  .res-desc { font-size:15px; line-height:1.7; color:rgba(255,255,255,.82); max-width:580px; }
+  .res-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:18px; }
+  .tag { background:rgba(162,211,243,.15); border:1px solid rgba(162,211,243,.3); color:var(--icy-breeze); font-size:10px; font-weight:700; font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; border-radius:2px; }
+
+  .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:18px; animation:fadeUp .4s ease .2s both; }
+  @media(max-width:500px){ .detail-grid{grid-template-columns:1fr;} }
+  .d-box { background:var(--surface); border:1.5px solid var(--border); padding:16px; border-radius:2px; box-shadow:0 2px 8px rgba(22,65,148,.04); }
+  .d-lbl { font-family:'Barlow Condensed',sans-serif; font-size:9px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--urban-ash); margin-bottom:7px; }
+  .d-val { font-size:13px; font-weight:600; color:var(--text); line-height:1.5; }
+  .salary { font-family:'Bebas Neue',sans-serif; font-size:28px; color:var(--pulse-red); letter-spacing:1px; display:block; }
+
+  .score-section { background:var(--surface); border:1.5px solid var(--border); padding:18px; border-radius:2px; margin-bottom:16px; animation:fadeUp .4s ease .3s both; }
+  .score-section h3 { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--urban-ash); margin-bottom:13px; }
+  .sbar-row { display:flex; align-items:center; gap:9px; margin-bottom:7px; }
+  .sbar-lbl { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); min-width:130px; }
+  .sbar-track { flex:1; height:7px; background:var(--cloud-gray); border-radius:3px; overflow:hidden; }
+  .sbar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--bright-horizon),var(--icy-breeze)); transition:width 1s ease; }
+  .sbar-fill.top-bar { background:linear-gradient(90deg,var(--core-blue),var(--bright-horizon)); }
+
+  .also-box { background:var(--surface); border:1.5px solid var(--border); padding:18px; border-radius:2px; margin-bottom:16px; animation:fadeUp .4s ease .35s both; }
+  .also-box h3 { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--urban-ash); margin-bottom:12px; }
+  .alt-jobs { display:flex; flex-wrap:wrap; gap:8px; }
+  .alt-pill { background:var(--soft-sky); border:1.5px solid var(--icy-breeze); padding:6px 13px; font-size:12px; font-weight:700; font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; text-transform:uppercase; color:var(--core-blue); cursor:pointer; transition:all .15s; border-radius:2px; }
+  .alt-pill:hover { background:var(--core-blue); color:#fff; border-color:var(--core-blue); }
+
+  .zekiwa-bar { background:var(--core-blue); padding:20px 22px; border-radius:2px; margin-bottom:26px; display:flex; gap:14px; align-items:flex-start; animation:fadeUp .4s ease .4s both; }
+  .zekiwa-bar-icon { font-size:26px; flex-shrink:0; }
+  .zekiwa-bar-lbl { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--icy-breeze); margin-bottom:5px; }
+  .zekiwa-bar-txt { font-size:14px; color:rgba(255,255,255,.8); line-height:1.55; }
+
+  footer { text-align:center; padding:22px 0 20px; font-size:11px; color:var(--cloud-gray); letter-spacing:1px; }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- ZEKIWA Logo in white -->
+  <svg class="logo-svg" viewBox="0 0 393.7 81.7" xmlns="http://www.w3.org/2000/svg">
+    <path style="fill:#ffffff" d="M125.6,64.2h-28.5c-1.8,0-2.8.8-3.1,2.9-.4,4.5-3.7,7.9-8.3,7.9s-8.2-3.6-8.2-8.2,3.6-8.2,8.3-8.2h3.7c3.8,0,4.7-.6,6.6-3.1l28.7-37.6h28.5c2.2,0,3.3-1,3.5-3.2.3-5.1,3.7-8.5,8.4-8.5s8.1,3.6,8.1,8.1-3.5,8.2-8.3,8.2h-3.7c-3.7,0-4.8.6-6.8,3.2l-28.9,38.3h0ZM113.1,14.5c0,4.6-3.5,8.2-8.3,8.2h-3.7c-3.7,0-4.8.6-6.8,3.2l-29.1,38.5-.2-1.2c-1.5-10.9-7.1-16.8-16.8-18.4,10.9-2.6,17.3-10,17.3-22.1s-.2-3.2-.4-4.6h27.9c2.2,0,3.3-1,3.5-3.2.3-5.1,3.7-8.5,8.4-8.5s8.1,3.6,8.1,8.1M137.8,66.8c0-4.6,3.6-8.2,8.3-8.2h3.7c3.8,0,4.7-.6,6.6-3.1l29.2-38.3V.6h-121.4v14.3C61.1,5.7,51.8.6,39,.6H0v81.1h21.2v-24.2c0-2.9-1.2-4.2-4-4.2h-.8c-4.6,0-8.1-3.6-8.1-8.2s3.6-8,8.1-8h.8c2.7,0,4-1.2,4-4v-8.7c0-2.8-1.2-4-4-4h-.9c-4.2,0-7.4-3.3-7.4-7.2s3.2-7.1,7.2-7.1,7,3.2,7,7.1v.6c0,2.6,1.3,4,4,4h7.5c6,0,10,2.7,10,8.9s-5.1,10-11.5,10h-6.2c-4.8,0-8.6,3.7-8.6,8.4s3.8,8.5,8.6,8.5h3.8c8.7,0,12.4,3.6,13.4,12.3l1.8,15.6h140.5v-17.5h-29.2c-1.8,0-2.8.8-3.1,2.9-.4,4.5-3.7,7.9-8.3,7.9s-8.2-3.6-8.2-8.2"/>
+    <path style="fill:#ffffff" d="M377.7,43.7l3.5-10.2,3.5,10.2h-7ZM378.5,29l-8.7,24.1h4.6l2-5.7h9.5l2,5.7h4.6l-8.7-24.1h-5.4,0ZM344.4,29h-4.7l6.5,24.1h4.9l4.2-16.5,4.2,16.5h4.9l6.4-24.1h-4.7l-4.4,18-4.5-18h-4.1l-4.4,18-4.4-18h0ZM335.9,29h-4.4v24.1h4.4v-24.1ZM312.1,29h-4.4v24.1h4.4v-7.4l2.7-3.1,7.5,10.5h5.1l-9.6-13.5,9-10.6h-5.2l-9.5,11v-11h0ZM303.4,29h-16.2v24.1h16.5v-3.8h-12.1v-6.4h11.4v-3.8h-11.4v-6.3h11.8v-3.8h0ZM283.2,49.3h-12.5l12.1-16.5v-3.8h-16.9v3.8h11.5l-12,16.5v3.8h17.8v-3.8h0ZM277.1,61.4l-12,16.5v3.8h17.8v-3.8h-12.5l12.1-16.5v-3.8h-16.9v3.8h11.5,0ZM261.6,57.5h-19.1v3.8h7.3v20.3h4.4v-20.3h7.3v-3.8ZM238.6,57.5h-4.4v24.1h4.4v-24.1ZM203.1,61.4l-12,16.5v3.8h17.8v-3.8h-12.6l12.1-16.5v-3.8h-16.9v3.8h11.5ZM205.3,8.1c0,2.3-1.6,3.6-4.2,3.6h-5.4v-7.3h5.2c2.9,0,4.4,1.3,4.4,3.7M205.7,13.5c2.4-.8,4.1-2.9,4.1-5.8,0-4.4-3.3-7.2-8.5-7.2h-10.1v24.1h4.4v-9.1h5.8c2.5,0,3.5.8,3.6,2.8l.5,6.3h4.5l-.6-7c-.2-2.5-1.5-3.8-3.7-4.2M229.1,57.5h-16.2v24.1h16.5v-3.8h-12.1v-6.4h11.4v-3.8h-11.4v-6.3h11.8v-3.8ZM214.3,24.7h16.5v-3.8h-12.1v-6.4h11.4v-3.8h-11.4v-6.3h11.8V.5h-16.2v24.1ZM248.5,15.2h-7l3.5-10.2,3.5,10.2ZM251.8,24.7h4.6L247.7.5h-5.4l-8.7,24.1h4.6l2-5.7h9.6l2,5.7ZM259.7,24.7h15.9v-3.8h-11.5V.5h-4.4v24.1ZM280.1,24.7h15.9v-3.8h-11.5V.5h-4.4v24.1ZM313.9,15.2h-7l3.5-10.2,3.5,10.2ZM317.2,24.7h4.6l-8.7-24.1h-5.4l-8.7,24.1h4.6l2-5.7h9.5l2,5.7h0ZM340.2,17.6c0,2.2-1.7,3.4-4.5,3.4h-5.6v-6.8h5.6c2.8,0,4.5,1.2,4.5,3.4M334.6,10.7h-4.5v-6.4h4.5c3,0,4.6,1,4.6,3.2s-1.7,3.2-4.6,3.2M338.9,12.2c3.1-.3,4.9-2.2,4.9-5.1,0-4.5-3.1-6.5-9-6.5h-9v24.1h10.3c5.6,0,8.8-2.2,8.8-6.6s-2.1-5.5-5.9-5.9M366.5,12.6c0,5.5-2.6,8.7-6.9,8.7s-6.9-3.2-6.9-8.7,2.6-8.8,6.9-8.8,6.9,3.3,6.9,8.8M371.1,12.6c0-7.8-4.3-12.6-11.5-12.6s-11.5,4.9-11.5,12.6,4.4,12.6,11.5,12.6,11.5-4.8,11.5-12.6M388.9,8.1c0,2.3-1.6,3.6-4.2,3.6h-5.4v-7.3h5.2c2.9,0,4.5,1.3,4.5,3.7M393.5,7.8c0-4.4-3.3-7.2-8.5-7.2h-10.1v24.1h4.4v-9.1h5.8c2.5,0,3.5.8,3.6,2.8l.5,6.3h4.5l-.6-7c-.2-2.5-1.5-3.8-3.7-4.2,2.4-.8,4.1-2.9,4.1-5.8"/>
+  </svg>
+  <h1>WELCHER<br><span>ZUKUNFTSJOB</span><br>BIST DU?</h1>
+  <p class="header-sub">Entdecke deinen Traumjob im Bau & Handwerk der Zukunft – nachhaltig, digital, hands-on.</p>
+</header>
+
+<div class="tape">
+  <span class="tape-inner">⚠ ZUKUNFTSJOB-QUIZ &nbsp;·&nbsp; HANDWERK & BAU &nbsp;·&nbsp; ZEKIWA ZEITZ &nbsp;·&nbsp; DEINE ZUKUNFT BEGINNT HIER &nbsp;·&nbsp; ⚠ ZUKUNFTSJOB-QUIZ &nbsp;·&nbsp; HANDWERK & BAU &nbsp;·&nbsp; ZEKIWA ZEITZ &nbsp;·&nbsp;</span>
+</div>
+
+<div class="wrap">
+
+  <!-- START -->
+  <div id="start-section">
+    <br>
+    <p class="start-intro">10 Fragen. Keine falschen Antworten. Finde raus, welcher Zukunftsjob im Bau & Handwerk zu dir passt.</p><br>
+    <span class="start-meta">🕐 ca. 3 Minuten &nbsp;|&nbsp; 10 Fragen &nbsp;|&nbsp; 9 Jobprofile</span>
+    <div class="start-grid">
+      <div class="s-card"><div class="s-icon">🧱</div><div class="s-name">Maurer/in</div></div>
+      <div class="s-card"><div class="s-icon">🌲</div><div class="s-name">Zimmerer/in</div></div>
+      <div class="s-card"><div class="s-icon">⚡</div><div class="s-name">PV-Spezialist/in</div></div>
+      <div class="s-card"><div class="s-icon">💻</div><div class="s-name">BIM-Manager/in</div></div>
+      <div class="s-card"><div class="s-icon">🌍</div><div class="s-name">Energieberater/in</div></div>
+      <div class="s-card"><div class="s-icon">♻️</div><div class="s-name">Urban Miner/in</div></div>
+      <div class="s-card"><div class="s-icon">📐</div><div class="s-name">Architekt/in</div></div>
+      <div class="s-card"><div class="s-icon">🔌</div><div class="s-name">Smart Building</div></div>
+      <div class="s-card"><div class="s-icon">🏙️</div><div class="s-name">Stadtplaner/in</div></div>
+    </div>
+    <button class="btn btn-red" onclick="startQuiz()">QUIZ STARTEN →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-section">
+    <div id="progress-wrap">
+      <div class="prog-hd">
+        <span class="prog-lbl">Fortschritt</span>
+        <span class="prog-cnt" id="prog-txt">1 / 10</span>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="q-container"></div>
+    <div class="btn-row">
+      <button class="btn btn-red hidden" id="next-btn" onclick="nextQ()">WEITER →</button>
+      <button class="btn btn-ghost hidden" id="back-btn" onclick="prevQ()">← Zurück</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section"></div>
+
+  <footer>© ZEKIWA Zeitz – Reallabor Nachhaltiges Bauen &nbsp;·&nbsp; Azubi-Tag</footer>
+</div>
+
+<script>
+const QQ = [
+  { icon:'🏠', text:'Wo arbeitest du am liebsten?', answers:[
+    {t:'Draußen auf der Baustelle – frische Luft, echte Arbeit', s:{maurer:3,zimmerer:3,pv:2}},
+    {t:'Im Büro oder am Computer planen und entwerfen', s:{bim:3,architekt:2,stadtplaner:2}},
+    {t:'Mal draußen, mal drinnen – ich bin flexibel', s:{energieberater:3,smartbuilding:2}},
+    {t:'In einer Werkstatt oder Produktionshalle', s:{urbanminer:3,zimmerer:2}},
+  ]},
+  { icon:'🔧', text:'Was macht dir am meisten Spaß?', answers:[
+    {t:'Anpacken und mit den Händen etwas aufbauen', s:{maurer:3,zimmerer:3,pv:2}},
+    {t:'Am Rechner planen, modellieren, entwerfen', s:{bim:3,architekt:3}},
+    {t:'Menschen beraten und Lösungen erklären', s:{energieberater:3,stadtplaner:2}},
+    {t:'Dinge auseinandernehmen und verstehen, wie sie funktionieren', s:{urbanminer:3,smartbuilding:3,pv:2}},
+  ]},
+  { icon:'🌍', text:'Was ist dir bei deiner Arbeit am wichtigsten?', answers:[
+    {t:'Etwas Bleibendes erschaffen – Gebäude für Generationen', s:{maurer:3,zimmerer:2,architekt:2}},
+    {t:'Den Planeten schützen und CO₂ reduzieren', s:{energieberater:3,urbanminer:3,pv:2}},
+    {t:'Mit modernster Technologie arbeiten', s:{bim:3,smartbuilding:3}},
+    {t:'Städte und Gemeinschaften lebenswerter machen', s:{stadtplaner:3,architekt:2}},
+  ]},
+  { icon:'📚', text:'Welches Schulfach liegt dir am meisten?', answers:[
+    {t:'Mathe & Physik', s:{bim:2,energieberater:2,pv:3,architekt:2}},
+    {t:'Kunst & Werken', s:{zimmerer:3,architekt:3,urbanminer:2}},
+    {t:'Chemie & Biologie / Naturwissenschaften', s:{urbanminer:3,energieberater:2}},
+    {t:'Informatik & Technik', s:{bim:3,smartbuilding:3}},
+  ]},
+  { icon:'💬', text:'Was sagst du nach der Schule?', answers:[
+    {t:'„Ich mach eine Ausbildung – direkt loslegen, Geld verdienen!"', s:{maurer:3,zimmerer:3,pv:2}},
+    {t:'„Studium – ich will tief in die Materie einsteigen."', s:{architekt:3,stadtplaner:3,bim:2}},
+    {t:'„Ausbildung + dann Weiterbildung – beides kombinieren."', s:{energieberater:3,smartbuilding:3}},
+    {t:'„Es muss mich wirklich begeistern – ich guck, was passt."', s:{urbanminer:2,stadtplaner:2,architekt:2}},
+  ]},
+  { icon:'🌲', text:'Welches Material findest du am coolsten?', answers:[
+    {t:'Holz – natürlich, warm, nachhaltig', s:{zimmerer:3}},
+    {t:'Recycelter Beton & alte Baustoffe neu gedacht', s:{urbanminer:3,maurer:2}},
+    {t:'Solarpanels, Wärmepumpen, Technik-Komponenten', s:{pv:3,smartbuilding:2}},
+    {t:'3D-Modelle und digitale Daten – das ist mein Material', s:{bim:3,architekt:2}},
+  ]},
+  { icon:'🔍', text:'Was würdest du auf einer Baustelle tun?', answers:[
+    {t:'Wände hochziehen, Fundamente legen, Mörtel verarbeiten', s:{maurer:3}},
+    {t:'Holzkonstruktionen zimmern, Dachstühle bauen', s:{zimmerer:3}},
+    {t:'Solaranlagen installieren und Systeme verkabeln', s:{pv:3,smartbuilding:2}},
+    {t:'Mit dem Tablet die Pläne checken und koordinieren', s:{bim:3,stadtplaner:2}},
+  ]},
+  { icon:'♻️', text:'Ein altes Fabrikgebäude soll abgerissen werden. Was denkst du?', answers:[
+    {t:'„Schade – da steckt viel Geschichte und Charakter drin."', s:{stadtplaner:2,architekt:2}},
+    {t:'„Moment – da sind tonnenweise Rohstoffe drin, die wir retten können!"', s:{urbanminer:3}},
+    {t:'„Man könnte das energetisch sanieren statt abreißen."', s:{energieberater:3,smartbuilding:2}},
+    {t:'„Ich würde erstmal ein digitales 3D-Modell erstellen."', s:{bim:3,architekt:2}},
+  ]},
+  { icon:'💰', text:'Was bedeutet für dich Erfolg im Job?', answers:[
+    {t:'Am Ende des Tages sehen, was ich mit meinen Händen gebaut habe', s:{maurer:3,zimmerer:3}},
+    {t:'Mein Wissen einsetzen, um Energie und Kosten zu sparen', s:{energieberater:3,bim:2}},
+    {t:'Ein ganzes Stadtquartier mitgestalten', s:{stadtplaner:3,architekt:3}},
+    {t:'Den CO₂-Fußabdruck eines Gebäudes auf null bringen', s:{pv:3,smartbuilding:3,energieberater:2}},
+  ]},
+  { icon:'🚀', text:'Welches Zukunftsbild begeistert dich am meisten?', answers:[
+    {t:'Häuser aus Holz, die CO₂ speichern statt auszustoßen', s:{zimmerer:3,maurer:1}},
+    {t:'Ganze Stadtteile, die ihren eigenen Strom erzeugen', s:{pv:3,smartbuilding:2}},
+    {t:'Alte Gebäude als Rohstoff-Lager – Urban Mining boomt', s:{urbanminer:3}},
+    {t:'Klimaneutrale Städte, geplant mit KI und digitalen Zwillingen', s:{bim:3,stadtplaner:2,architekt:2}},
+  ]},
+];
+
+const JOBS = {
+  maurer:      {emoji:'🧱', title:'Maurer/in der Zukunft',            sub:'Recycling-Baustoff-Profi',
+    desc:'Du liebst es, mit den Händen zu arbeiten und am Ende des Tages zu sehen, was du erschaffen hast. Als Maurer/in der Zukunft baust du nicht mit altem Einheitsbeton – du arbeitest mit recycelten Materialien, CO₂-armem Beton und innovativen Verbundwerkstoffen. Jede Wand, die du hochziehst, ist ein Statement für Nachhaltigkeit.',
+    ausb:'3 Jahre Ausbildung (Maurer/in)', gehalt:'35.000 – 55.000 €',
+    skills:'Körperliche Fitness · Räumliches Denken · Materialkenntnis · Teamwork',
+    tags:['Ausbildungsberuf','Outdoorjob','Handwerk','Nachhaltigkeit'],
+    also:['zimmerer','pv','urbanminer'],
+    zukunft:'Nachhaltiges Bauen ist gesetzlich vorgeschrieben – Maurer/innen mit Wissen über Recyclingbaustoffe sind gefragter denn je.'},
+  zimmerer:    {emoji:'🌲', title:'Zimmerer/in',                       sub:'Holzbau-Spezialist/in',
+    desc:'Für dich ist Holz das Material der Zukunft – und du liegst damit goldrichtig. Holzbau boomt, weil Holz CO₂ bindet statt es auszustoßen. Du baust Dachstühle, Fassaden, Holzrahmenhäuser und Holzhybridbauten. Echtes Handwerk, natürliche Materialien.',
+    ausb:'3 Jahre Ausbildung (Zimmerer/in)', gehalt:'36.000 – 58.000 €',
+    skills:'Handwerkliches Geschick · Naturverbundenheit · Präzision · Höhentauglichkeit',
+    tags:['Ausbildungsberuf','Klimafreundlich','Holzbau-Boom','Outdoorjob'],
+    also:['maurer','architekt','urbanminer'],
+    zukunft:'Holzbau wächst jährlich zweistellig. Qualifizierte Zimmerer/innen werden überall gesucht.'},
+  pv:          {emoji:'⚡', title:'PV- & Wärmepumpen-Spezialist/in',   sub:'Energiewende-Handwerker/in',
+    desc:'Du willst echten Impact – und zwar messbar. Als PV-Spezialist/in installierst du Solaranlagen und Wärmepumpen, die Häuser von fossilen Brennstoffen unabhängig machen. Jede Anlage spart Tonnen CO₂.',
+    ausb:'3,5 J. Ausbildung (Elektroniker/in für Energie- und Gebäudetechnik)', gehalt:'40.000 – 65.000 €',
+    skills:'Technisches Verständnis · Elektrik-Grundlagen · Sorgfalt · Kundenorientierung',
+    tags:['Ausbildungsberuf','Energiewende','Handwerk + Technik','Mega-Zukunftsmarkt'],
+    also:['smartbuilding','energieberater','maurer'],
+    zukunft:'Deutschland braucht Millionen neue Solaranlagen – und kaum jemanden, der sie installiert. Deine Chancen sind riesig.'},
+  bim:         {emoji:'💻', title:'BIM-Manager/in',                    sub:'Digitales Bauen der Zukunft',
+    desc:'Du denkst in Modellen und Daten. BIM (Building Information Modeling) ist die digitale Revolution der Baubranche. Du erstellst 3D-Modelle, koordinierst alle Gewerke digital und vermeidest Fehler noch am Computer.',
+    ausb:'Studium (Bauingenieurwesen/Architektur) + BIM-Spezialisierung', gehalt:'50.000 – 80.000 €',
+    skills:'CAD/BIM-Software · Analytisches Denken · Koordination · IT-Affinität',
+    tags:['Studienberuf','Digital','Zukunftstechnologie','Projektmanagement'],
+    also:['architekt','stadtplaner','smartbuilding'],
+    zukunft:'BIM ist in großen Bauprojekten bereits Pflicht. Fachkräfte fehlen überall.'},
+  energieberater:{emoji:'🌍', title:'Energieberater/in',              sub:'Klimaretter mit Kalkulation',
+    desc:'Du willst Menschen beraten und gleichzeitig echten Klimaschutz betreiben? Als Energieberater/in analysierst du Gebäude, findest Schwachstellen beim Energieverbrauch und entwickelst Sanierungskonzepte. Du sparst Hausbesitzern Tausende Euro.',
+    ausb:'Ausbildung + Weiterbildung ODER Studium (Energietechnik)', gehalt:'42.000 – 70.000 €',
+    skills:'Kommunikation · Analytik · Bautechnik-Wissen · Empathie',
+    tags:['Beratungsberuf','Klimaschutz','Flexible Karriere','Wachstumsmarkt'],
+    also:['bim','smartbuilding','pv'],
+    zukunft:'Mit dem Gebäudeenergiegesetz explodiert die Nachfrage nach qualifizierten Energieberater/innen.'},
+  urbanminer:  {emoji:'♻️', title:'Urban Miner/in',                   sub:'Rohstoffdetektiv/in im Stadtgebäude',
+    desc:'Urban Mining ist einer der spannendsten neuen Jobs. Du betrachtest Gebäude als Rohstofflager – Stahl, Kupfer, Glas, Holz – und planst deren Rückgewinnung beim Rückbau. Kreislaufwirtschaft im Großmaßstab.',
+    ausb:'Studium (Umweltingenieurwesen) oder Ausbildung + Spezialisierung', gehalt:'40.000 – 68.000 €',
+    skills:'Materialkenntnis · Kreatives Denken · Logistik · Umweltbewusstsein',
+    tags:['Zukunftsberuf','Kreislaufwirtschaft','Neu & Selten','Nachhaltigkeit'],
+    also:['maurer','energieberater','stadtplaner'],
+    zukunft:'Rohstoffe werden knapper – wer sie aus alten Gebäuden zurückgewinnt, schreibt die Zukunft der Baubranche.'},
+  architekt:   {emoji:'📐', title:'Architekt/in für klimaneutrale Gebäude', sub:'Gestalter/in der CO₂-freien Stadt',
+    desc:'Du willst die Stadt von morgen entwerfen? Als Klimaarchitekt/in planst du Gebäude, die mehr Energie erzeugen als sie verbrauchen, Regenwasser speichern, Bäume integrieren und Menschen glücklich machen.',
+    ausb:'5 Jahre Architekturstudium', gehalt:'45.000 – 90.000 €',
+    skills:'Kreativität · Technisches Wissen · Gestaltungsgefühl · Ausdauer',
+    tags:['Studienberuf','Kreativjob','Großer Impact','Vielseitig'],
+    also:['bim','stadtplaner','zimmerer'],
+    zukunft:'Klimaneutrale Gebäude werden zur Pflicht. Architekt/innen mit Nachhaltigkeitskompetenz sind unersetzlich.'},
+  smartbuilding:{emoji:'🔌', title:'Smart-Building-Expert/in',         sub:'Gebäude-Intelligenz-Profi',
+    desc:'Gebäude werden intelligent – und du steuerst das. Als Smart-Building-Expert/in vernetzt du Heizung, Beleuchtung, Sicherheit und Energiesysteme zu einem lernenden Ökosystem. Du programmierst, installierst und optimierst.',
+    ausb:'Ausbildung (Elektroniker/in) + Weiterbildung ODER Studium (Gebäudetechnik)', gehalt:'45.000 – 75.000 €',
+    skills:'IT & Netzwerk · Elektrotechnik · Systemdenken · Innovationsfreude',
+    tags:['Zukunftsberuf','Digital + Handwerk','Gebäudeautomation','Wachstumsmarkt'],
+    also:['bim','pv','energieberater'],
+    zukunft:'Der weltweite Markt für Smart Buildings wächst auf Billionen Euro. Expert/innen fehlen überall.'},
+  stadtplaner: {emoji:'🏙️', title:'Stadtplaner/in',                   sub:'Gestalter/in lebenswerter Städte',
+    desc:'Du siehst eine Stadt und denkst: „Wie könnte das besser sein?" Als Stadtplaner/in entwickelst du Konzepte für ganze Quartiere – grüner, sozialer, klimaneutraler. Du arbeitest mit Gemeinden, Architekt/innen und Bürger/innen zusammen.',
+    ausb:'Studium (Stadt- und Raumplanung, Architektur)', gehalt:'42.000 – 75.000 €',
+    skills:'Kommunikation · Strategisches Denken · Empathie · Kreativität',
+    tags:['Studienberuf','Gesellschaftlicher Impact','Interdisziplinär','Zukunftsgestalter'],
+    also:['architekt','urbanminer','bim'],
+    zukunft:'Alle deutschen Städte müssen bis 2045 klimaneutral sein. Stadtplaner/innen haben volle Auftragsbücher.'},
+};
+const JNAMES = {maurer:'Maurer/in',zimmerer:'Zimmerer/in',pv:'PV-Spezialist/in',bim:'BIM-Manager/in',energieberater:'Energieberater/in',urbanminer:'Urban Miner/in',architekt:'Architekt/in',smartbuilding:'Smart Building',stadtplaner:'Stadtplaner/in'};
+
+let cur=0, ua=new Array(QQ.length).fill(null);
+
+function startQuiz(){
+  document.getElementById('start-section').style.display='none';
+  document.getElementById('quiz-section').style.display='block';
+  cur=0; ua=new Array(QQ.length).fill(null);
+  renderQ();
+}
+
+function renderQ(){
+  const q=QQ[cur], total=QQ.length, sel=ua[cur];
+  document.getElementById('prog-txt').textContent=`${cur+1} / ${total}`;
+  document.getElementById('prog-fill').style.width=`${(cur/total)*100}%`;
+  document.getElementById('q-container').innerHTML=`
+    <div class="q-card" data-num="${cur+1}">
+      <span class="q-icon">${q.icon}</span>
+      <div class="q-text">${q.text}</div>
+      <div class="answers">
+        ${q.answers.map((a,i)=>`
+          <button class="ans-btn ${sel===i?'sel':''}" onclick="selA(${i})">
+            <span class="ans-ltr">${String.fromCharCode(65+i)}</span>
+            <span>${a.t}</span>
+          </button>`).join('')}
+      </div>
+    </div>`;
+  const nb=document.getElementById('next-btn'), bb=document.getElementById('back-btn');
+  bb.classList.toggle('hidden',cur===0);
+  if(sel!==null){
+    nb.classList.remove('hidden');
+    nb.textContent=cur===total-1?'ERGEBNIS ANZEIGEN →':'WEITER →';
+  } else { nb.classList.add('hidden'); }
+}
+
+function selA(i){
+  ua[cur]=i;
+  document.querySelectorAll('.ans-btn').forEach((b,idx)=>b.classList.toggle('sel',idx===i));
+  const nb=document.getElementById('next-btn');
+  nb.classList.remove('hidden');
+  nb.textContent=cur===QQ.length-1?'ERGEBNIS ANZEIGEN →':'WEITER →';
+}
+
+function nextQ(){
+  if(ua[cur]===null)return;
+  if(cur<QQ.length-1){cur++;renderQ();window.scrollTo({top:0,behavior:'smooth'});}
+  else{calcAndShow();}
+}
+function prevQ(){if(cur>0){cur--;renderQ();window.scrollTo({top:0,behavior:'smooth'});}}
+
+function calcScores(){
+  const sc={};Object.keys(JOBS).forEach(k=>sc[k]=0);
+  QQ.forEach((q,qi)=>{const ai=ua[qi];if(ai===null)return;Object.entries(q.answers[ai].s).forEach(([k,v])=>{sc[k]=(sc[k]||0)+v;});});
+  return sc;
+}
+
+function calcAndShow(){
+  const sc=calcScores();
+  const sorted=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+  renderResult(sorted[0][0],sorted);
+}
+
+function renderResult(topKey,sorted){
+  const job=JOBS[topKey];
+  document.getElementById('quiz-section').style.display='none';
+
+  const topFive=sorted.slice(0,5);
+  const barMax=Math.max(topFive[0][1],1);
+  const bars=topFive.map(([k,v],i)=>`
+    <div class="sbar-row">
+      <div class="sbar-lbl">${JOBS[k].emoji} ${JNAMES[k]}</div>
+      <div class="sbar-track"><div class="sbar-fill ${i===0?'top-bar':''}" id="bar${i}" style="width:0%"></div></div>
+    </div>`).join('');
+  const widths=topFive.map(([k,v])=>Math.round((v/barMax)*100));
+
+  const alts=job.also.map(k=>`<span class="alt-pill" onclick="jumpJob('${k}')">${JOBS[k].emoji} ${JNAMES[k]}</span>`).join('');
+  const tags=job.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+
+  const rs=document.getElementById('result-section');
+  rs.style.display='block';
+  rs.innerHTML=`
+    <div class="result-announce">
+      <p class="ra-pre">🎯 Dein Ergebnis</p>
+      <h2>Das ist dein Zukunftsjob!</h2>
+    </div>
+
+    <div class="result-hero">
+      <span class="winner-badge">✓ Dein Top-Match</span>
+      <span class="res-emoji">${job.emoji}</span>
+      <div class="res-title">${job.title}</div>
+      <div class="res-sub">${job.sub}</div>
+      <div class="res-desc">${job.desc}</div>
+      <div class="res-tags">${tags}</div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="d-box"><div class="d-lbl">💼 Ausbildung / Studium</div><div class="d-val">${job.ausb}</div></div>
+      <div class="d-box"><div class="d-lbl">💰 Durchschnittsgehalt / Jahr</div><div class="d-val"><span class="salary">${job.gehalt}</span><span style="font-size:11px;color:var(--urban-ash)">je nach Spezialisierung</span></div></div>
+      <div class="d-box"><div class="d-lbl">🔑 Skills die du brauchst</div><div class="d-val">${job.skills}</div></div>
+      <div class="d-box"><div class="d-lbl">📈 Warum Zukunft?</div><div class="d-val">${job.zukunft}</div></div>
+    </div>
+
+    <div class="score-section">
+      <h3>Deine Top-5 Matches</h3>
+      ${bars}
+    </div>
+
+    <div class="also-box">
+      <h3>Könnte auch passen:</h3>
+      <div class="alt-jobs">${alts}</div>
+    </div>
+
+    <div class="zekiwa-bar">
+      <div class="zekiwa-bar-icon">🏭</div>
+      <div>
+        <div class="zekiwa-bar-lbl">Erleb es live – ZEKIWA Zeitz</div>
+        <div class="zekiwa-bar-txt">Das Reallabor ZEKIWA zeigt genau das, worüber wir hier reden: alte Industriegebäude bekommen eine neue Zukunft. Kreislaufwirtschaft, nachhaltige Baustoffe, neue Jobs – hier vor deiner Tür in Zeitz.</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-red" onclick="restartQuiz()">← NOCHMAL VERSUCHEN</button>
+      <button class="btn btn-primary" onclick="shareR('${job.title}')">📤 Teilen</button>
+    </div>`;
+
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>{widths.forEach((w,i)=>{const el=document.getElementById('bar'+i);if(el)el.style.width=w+'%';});},200);
+}
+
+function jumpJob(k){
+  const sc={};Object.keys(JOBS).forEach(j=>sc[j]=0);sc[k]=30;
+  const sorted=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+  renderResult(k,sorted);
+}
+
+function restartQuiz(){
+  cur=0;ua=new Array(QQ.length).fill(null);
+  document.getElementById('result-section').style.display='none';
+  document.getElementById('quiz-section').style.display='block';
+  renderQ();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function shareR(title){
+  if(navigator.share)navigator.share({title:'Mein Zukunftsjob: '+title,text:'Ich habe meinen Bau-Zukunftsjob gefunden! 🏗️'});
+  else alert('Dein Ergebnis: '+title+'\n\nKopiere den Link und teile ihn mit Freunden!');
+}
+</script>
+</body>
+</html>
